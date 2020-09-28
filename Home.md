@@ -4,3 +4,5 @@ Welcome to the tensorflow-onnx wiki!
 [[Release to pypi procedure|Release to pypi procedure]] 
 
 [[About the --target option|target]] 
+
+[[Commands to convert misc models |misc models]]
