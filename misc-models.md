@@ -2,6 +2,7 @@
 Url
 ```
 https://tfhub.dev/tensorflow/albert_lite_base/1
+https://tfhub.dev/google/albert_base/3
 ```
 
 Command
