@@ -1,4 +1,4 @@
-## albert-lite
+## albert, albert-lite
 Url
 ```
 https://tfhub.dev/tensorflow/albert_lite_base/1
