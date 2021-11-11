@@ -13,4 +13,5 @@ The steps to release to pypi:
 5. build the wheel: ```python setup.py bdist_wheel```
 6. call ```twine upload dist/tf2onnx-*.whl```
 
-If you want another release from the same release branch, merge you changes and go to step 2.
+If you want another release from the same release branch (ie. you release a patch), merge your changes and go to step 2.
+If you started a new branch you want to increment the version in VERSION.
