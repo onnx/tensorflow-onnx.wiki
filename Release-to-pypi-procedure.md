@@ -15,6 +15,6 @@ The steps to release to pypi:
 
 If you want another release from the same release branch (ie. you release a patch), merge your changes and go to step 2.
 
-If you started a new branch you want to increment the version in VERSION.
+If you started a new branch you want to increment the version in master's VERSION.
 
-Preferred the release happens on a linux box to avoid CRLF in the released files.
+Preferred, the release happens on a linux box to avoid CRLF in the released files.
