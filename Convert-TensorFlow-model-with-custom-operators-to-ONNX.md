@@ -1,10 +1,112 @@
 <!--- SPDX-License-Identifier: Apache-2.0 -->
 ## Example of exporting TensorFlow model with custom op to ONNX
 
-This document describes the ways for exporting TensorFlow model with custom operators, exporting the operator to ONNX format.
+This document describes the ways for exporting TensorFlow model with a custom operator, exporting the operator to ONNX format, and adding the operator to ONNX Runtime for model inference. Tensorflow provides abundant set of operators, and also provides the extending implmentation to register as the new operators. The new custom operators are usually not recognized by tf2onnx conversion and onnxruntime. So the TensorFlow custom ops should be exported using a combination of existing and/or new custom ONNX ops. Once the operator is converted to ONNX format, users can implement and register it with ONNX Runtime for model inference. This document explains the details of this process end-to-end, along with an example.
 
-#### Export ONNX existing domain custom operators
 
-#### Defining new custom ops in Python to use in conversion
+### Required Steps
 
-#### Export TensorFlow custom operators library
+  - [1](#step1) - Adding the Tensorflow custom operator implementation in C++ and registering it with TensorFlow
+  - [2](#step2) - Exporting the custom Operator to ONNX, using:
+  <br />             - a combination of existing ONNX ops
+  <br />              or
+  <br />              - a custom ONNX Operator
+  - [3](#step3) - Adding the custom operator implementation and registering it in ONNX Runtime (required only if using a custom ONNX op in step 2)
+
+
+### Implement the Custom Operator
+Firstly, try to install the TensorFlow latest version (Nighly is better) build refer to [here](https://github.com/tensorflow/tensorflow#install). And then implement the custom operators saving in TensorFlow library format and the file usually ends with `.so`. We have a simple example of `AddOne`, which is adding one for a tensor.
+
+
+#### Define the op interface
+Specify the name of your op, its inputs (types and names) and outputs (types and names), as well as docstrings and any attrs the op might require.
+```
+#include "tensorflow/core/framework/op.h"
+#include "tensorflow/core/framework/shape_inference.h"
+
+using namespace tensorflow;
+
+
+REGISTER_OP("AddOne")
+  .Input("add_one: int32")
+  .Output("oneed: int32")
+  .SetShapeFn([](::tensorflow::shape_inference::InferenceContext *c) {
+    c->set_output(0, c->input(0));
+    return Status::OK();
+  });
+```
+
+#### Implement the op kernel
+Create a class that extends `OpKernel` and overrides the `Compute()` method. The implementation is written to the function `Compute()`.
+
+```
+#include "tensorflow/core/framework/op_kernel.h"
+
+void AddOneKernelLauncher(const Tensor* t_in, const int n, Tensor* t_out);
+
+class AddOneOp : public OpKernel {
+public:
+  explicit AddOneOp(OpKernelConstruction* context) : OpKernel(context) {}
+
+  void Compute(OpKernelContext* context) override {
+    // Tensore in input
+    const Tensor& input_tensor = context->input(0);
+    auto input = input_tensor.flat<int32>();
+
+    // Tensore in output
+    Tensor* output_tensor = NULL;
+    OP_REQUIRES_OK(context, context->allocate_output(0, input_tensor.shape(), &output_tensor));
+    auto output = output_tensor->flat<int32>();
+
+#if GOOGLE_CUDA
+    AddOneKernelLauncher(input, input.size(), output);
+#else
+    const int N = input.size();
+    for (int i = 0; i < N; i++) output(i) += 1;
+#endif
+    if (N > 0) output(0) = input(0);
+  }
+};
+```
+Add the Register kernel build,
+```
+REGISTER_KERNEL_BUILDER(Name("AddOne").Device(DEVICE_CPU), AddOneOp);
+```
+Save below code in C++ `.cc` file,
+
+#### Using C++ compiler to compile the op
+Assuming you have g++ installed, here is the sequence of commands you can use to compile your op into a dynamic library.
+```
+TF_CFLAGS=( $(python -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_compile_flags()))') )
+TF_LFLAGS=( $(python -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_link_flags()))') )
+g++ -std=c++14 -shared add_one.cc -o add_one.so -fPIC ${TF_CFLAGS[@]} ${TF_LFLAGS[@]} -O2
+```
+After below steps, we can get a TensorFlow custom op library `add_one.so`.
+
+
+### Convert the Operator to ONNX
+If the operator can be conbinded with other exsiting [ONNX standard operators](https://github.com/onnx/onnx/blob/main/docs/Operators.md).
+
+```
+import tensorflow as tf
+import tf2onnx
+with tf.compat.v1.Session() as sess:
+    x = tf_placeholder(tf.int32, [2, 3], name="input")
+    AddOne = tf.load_op_library('/tensorflow-onnx/custom_op/add_one.so')
+    x_ = AddOne.add_one(x)
+    _ = tf.identity(x_, name="output")
+    onnx_graph = tf2onnx.tfonnx.process_tf_graph(sess.graph,
+                                                 input_names=["input:0"],
+                                                 output_names=["output:0"])
+    model_proto = onnx_graph.make_model("test")
+    with open("/tmp/model.onnx", "wb") as f:
+        f.write(model_proto.SerializeToString())
+```
+
+
+### References:
+1- [Create an custom TensorFlow op](https://www.tensorflow.org/guide/create_op)
+
+2- [ONNX Runtime: Adding a New Op](https://www.onnxruntime.ai/docs/how-to/add-custom-op.html)
+
+3- [PyTorch Custom Operators export to ONNX](https://github.com/onnx/tutorials/blob/master/PyTorchCustomOperator/README.md)
