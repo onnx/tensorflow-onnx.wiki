@@ -6,3 +6,5 @@ Welcome to the tensorflow-onnx wiki!
 [[About the --target option|target]] 
 
 [[Commands to convert misc models |misc models]]
+
+[[Convert TensorFlow model with custom operators to ONNX]]
