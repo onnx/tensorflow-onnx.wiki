@@ -85,28 +85,60 @@ After below steps, we can get a TensorFlow custom op library `add_one.so`.
 
 
 ### Convert the Operator to ONNX
-If the operator can be conbinded with other exsiting [ONNX standard operators](https://github.com/onnx/onnx/blob/main/docs/Operators.md).
+To be able to use this custom ONNX operator for inference, we need to add our custom operator to an inference engine. If the operator can be conbinded with exsiting [ONNX standard operators](https://github.com/onnx/onnx/blob/main/docs/Operators.md). The case will be easier: 
+
+1- using [--load_op_libraries](https://github.com/onnx/tensorflow-onnx#--load_op_libraries) in conversion command or `tf.load_op_library()` method in code to load the TensorFlow custom ops library.
+
+2- implement the op handler, registered it with the `@tf_op` decorator. Those handlers will be registered via the decorator on load of the module. [Here](https://github.com/onnx/tensorflow-onnx/tree/main/tf2onnx/onnx_opset) are examples of TensorFlow op hander implementations.
 
 ```
 import tensorflow as tf
 import tf2onnx
+import onnx
+import onnxruntime as ort
+saved_model_path = "/tmp/model.onnx"
+tf_library_path = "/tensorflow-onnx/custom_op/add_one.so"
+
+@tf_op("AddOne", onnx_op="Add")
+class AddOne:
+    @classmethod
+    def version_1(cls, ctx, node, **kwargs):
+        node_shape = ctx.get_shape(node.input[0])
+        const_one = ctx.make_const(utils.make_name("const_one"), np.ones(node_shape, dtype = np.int32)).output[0]
+        node.input.append(const_one)
+
+
 with tf.compat.v1.Session() as sess:
     x = tf_placeholder(tf.int32, [2, 3], name="input")
-    AddOne = tf.load_op_library('/tensorflow-onnx/custom_op/add_one.so')
+    AddOne = tf.load_op_library(tf_library_path)
     x_ = AddOne.add_one(x)
     _ = tf.identity(x_, name="output")
+
     onnx_graph = tf2onnx.tfonnx.process_tf_graph(sess.graph,
                                                  input_names=["input:0"],
                                                  output_names=["output:0"])
     model_proto = onnx_graph.make_model("test")
-    with open("/tmp/model.onnx", "wb") as f:
+    with open(saved_model_path, "wb") as f:
         f.write(model_proto.SerializeToString())
+
+
+onnx_model = onnx.load(saved_model_path)
+onnx.checker.check_model(onnx_model)
+
+
+input = np.arange(6).reshape(2,3).astype(np.int32)
+ort_session = ort.InferenceSession(saved_model_path)
+ort_inputs = {ort_session.get_inputs()[0].name: input}
+
+ort_outs = ort_session.run(None, ort_inputs)
+print("input:", input, "\nAddOne ort_outs:", ort_outs)
 ```
 
+If the operator can not using existing ONNX standard operators only, you need to go to implement the operator in ONNX Runtime.
 
 ### References:
 1- [Create an custom TensorFlow op](https://www.tensorflow.org/guide/create_op)
 
-2- [ONNX Runtime: Adding a New Op](https://www.onnxruntime.ai/docs/how-to/add-custom-op.html)
+2- [ONNX Runtime: Adding a New Op](https://onnxruntime.ai/docs/reference/operators/add-custom-op.html#register-a-custom-operator)
 
 3- [PyTorch Custom Operators export to ONNX](https://github.com/onnx/tutorials/blob/master/PyTorchCustomOperator/README.md)
