@@ -91,6 +91,8 @@ To be able to use this custom ONNX operator for inference, we need to add our cu
 
 2- implement the op handler, registered it with the `@tf_op` decorator. Those handlers will be registered via the decorator on load of the module. [Here](https://github.com/onnx/tensorflow-onnx/tree/main/tf2onnx/onnx_opset) are examples of TensorFlow op hander implementations.
 
+3- run in ONNX Runtime, using `InferenceSession` to do inference and get the result.
+
 ```
 import tensorflow as tf
 import tf2onnx
