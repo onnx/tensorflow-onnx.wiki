@@ -29,7 +29,7 @@ using namespace tensorflow;
 
 REGISTER_OP("AddOne")
   .Input("add_one: int32")
-  .Output("oneed: int32")
+  .Output("result: int32")
   .SetShapeFn([](::tensorflow::shape_inference::InferenceContext *c) {
     c->set_output(0, c->input(0));
     return Status::OK();
@@ -94,11 +94,20 @@ To be able to use this custom ONNX operator for inference, we need to add our cu
 3- run in ONNX Runtime, using `InferenceSession` to do inference and get the result.
 
 ```
+import numpy as np
 import tensorflow as tf
 import tf2onnx
 import onnx
-saved_model_path = "/tmp/model.onnx"
-tf_library_path = "/tensorflow-onnx/custom_op/add_one.so"
+import os
+from tf2onnx import utils
+from tf2onnx.handler import tf_op
+from tf2onnx.tf_loader import tf_placeholder
+
+
+DIR_PATH = os.path.realpath(os.path.dirname(__file__))
+saved_model_path = os.path.join(DIR_PATH, "model.onnx")
+tf_library_path = os.path.join(DIR_PATH, "add_one.so")
+
 
 @tf_op("AddOne", onnx_op="Add")
 class AddOne:
@@ -108,8 +117,10 @@ class AddOne:
         const_one = ctx.make_const(utils.make_name("const_one"), np.ones(node_shape, dtype = np.int32)).output[0]
         node.input.append(const_one)
 
+
 with tf.compat.v1.Session() as sess:
     x = tf_placeholder(tf.int32, [2, 3], name="input")
+    # load tf library, using "--load_op_libraries" parameter for command conversion.
     AddOne = tf.load_op_library(tf_library_path)
     x_ = AddOne.add_one(x)
     _ = tf.identity(x_, name="output")
@@ -121,11 +132,10 @@ with tf.compat.v1.Session() as sess:
     with open(saved_model_path, "wb") as f:
         f.write(model_proto.SerializeToString())
 
-
 onnx_model = onnx.load(saved_model_path)
 onnx.checker.check_model(onnx_model)
 
-#### run in ort
+
 import onnxruntime as ort
 input = np.arange(6).reshape(2,3).astype(np.int32)
 ort_session = ort.InferenceSession(saved_model_path)
