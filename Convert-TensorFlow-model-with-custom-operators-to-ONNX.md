@@ -91,8 +91,6 @@ To be able to use this custom ONNX operator for inference, we need to add our cu
 
 2- implement the op handler, registered it with the `@tf_op` decorator. Those handlers will be registered via the decorator on load of the module. [Here](https://github.com/onnx/tensorflow-onnx/tree/main/tf2onnx/onnx_opset) are examples of TensorFlow op hander implementations.
 
-3- run in ONNX Runtime, using `InferenceSession` to do inference and get the result.
-
 ```
 import numpy as np
 import tensorflow as tf
@@ -134,8 +132,10 @@ with tf.compat.v1.Session() as sess:
 
 onnx_model = onnx.load(saved_model_path)
 onnx.checker.check_model(onnx_model)
+```
 
-
+3- run in ONNX Runtime, using `InferenceSession` to do inference and get the result.
+```
 import onnxruntime as ort
 input = np.arange(6).reshape(2,3).astype(np.int32)
 ort_session = ort.InferenceSession(saved_model_path)
@@ -144,6 +144,7 @@ ort_inputs = {ort_session.get_inputs()[0].name: input}
 ort_outs = ort_session.run(None, ort_inputs)
 print("input:", input, "\nAddOne ort_outs:", ort_outs)
 ```
+
 
 If the operator can not using existing ONNX standard operators only, you need to go to [implement the operator in ONNX Runtime](https://github.com/onnx/tutorials/blob/master/PyTorchCustomOperator/README.md#implement-the-operator-in-onnx-runtime).
 
