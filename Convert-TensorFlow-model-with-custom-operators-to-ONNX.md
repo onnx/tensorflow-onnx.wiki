@@ -95,7 +95,6 @@ To be able to use this custom ONNX operator for inference, we need to add our cu
 import tensorflow as tf
 import tf2onnx
 import onnx
-import onnxruntime as ort
 saved_model_path = "/tmp/model.onnx"
 tf_library_path = "/tensorflow-onnx/custom_op/add_one.so"
 
@@ -125,7 +124,8 @@ with tf.compat.v1.Session() as sess:
 onnx_model = onnx.load(saved_model_path)
 onnx.checker.check_model(onnx_model)
 
-
+#### run in ort
+import onnxruntime as ort
 input = np.arange(6).reshape(2,3).astype(np.int32)
 ort_session = ort.InferenceSession(saved_model_path)
 ort_inputs = {ort_session.get_inputs()[0].name: input}
