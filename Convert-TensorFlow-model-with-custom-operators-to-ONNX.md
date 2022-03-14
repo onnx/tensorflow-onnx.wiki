@@ -1,5 +1,5 @@
 <!--- SPDX-License-Identifier: Apache-2.0 -->
-## Example of exporting TensorFlow model with custom op to ONNX
+## Example of converting TensorFlow model with custom op to ONNX
 
 This document describes the ways for exporting TensorFlow model with a custom operator, exporting the operator to ONNX format, and adding the operator to ONNX Runtime for model inference. Tensorflow provides abundant set of operators, and also provides the extending implmentation to register as the new operators. The new custom operators are usually not recognized by tf2onnx conversion and onnxruntime. So the TensorFlow custom ops should be exported using a combination of existing and/or new custom ONNX ops. Once the operator is converted to ONNX format, users can implement and register it with ONNX Runtime for model inference. This document explains the details of this process end-to-end, along with an example.
 
