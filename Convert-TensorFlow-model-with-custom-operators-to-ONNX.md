@@ -106,7 +106,6 @@ class AddOne:
         const_one = ctx.make_const(utils.make_name("const_one"), np.ones(node_shape, dtype = np.int32)).output[0]
         node.input.append(const_one)
 
-
 with tf.compat.v1.Session() as sess:
     x = tf_placeholder(tf.int32, [2, 3], name="input")
     AddOne = tf.load_op_library(tf_library_path)
@@ -134,7 +133,7 @@ ort_outs = ort_session.run(None, ort_inputs)
 print("input:", input, "\nAddOne ort_outs:", ort_outs)
 ```
 
-If the operator can not using existing ONNX standard operators only, you need to go to implement the operator in ONNX Runtime.
+If the operator can not using existing ONNX standard operators only, you need to go to [implement the operator in ONNX Runtime](https://github.com/onnx/tutorials/blob/master/PyTorchCustomOperator/README.md#implement-the-operator-in-onnx-runtime).
 
 ### References:
 1- [Create an custom TensorFlow op](https://www.tensorflow.org/guide/create_op)
