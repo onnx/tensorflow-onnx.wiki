@@ -118,7 +118,6 @@ class AddOne:
 
 with tf.compat.v1.Session() as sess:
     x = tf_placeholder(tf.int32, [2, 3], name="input")
-    # load tf library, using "--load_op_libraries" parameter for command conversion.
     AddOne = tf.load_op_library(tf_library_path)
     x_ = AddOne.add_one(x)
     _ = tf.identity(x_, name="output")
@@ -134,7 +133,7 @@ onnx_model = onnx.load(saved_model_path)
 onnx.checker.check_model(onnx_model)
 ```
 
-3- run in ONNX Runtime, using `InferenceSession` to do inference and get the result.
+3- Run in ONNXRuntime, using `InferenceSession` to do inference and get the result.
 ```
 import onnxruntime as ort
 input = np.arange(6).reshape(2,3).astype(np.int32)
