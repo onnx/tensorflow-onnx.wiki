@@ -11,9 +11,9 @@ The steps to release to pypi:
 1. take a branch, for example ```git checkout -b r0.4```
 2. edit/commit the file ```VERSION``` to include the full version number (x.y.z), for example 0.4.1
 3. tag the release commit with vx.y.z, for example v0.4.1
-4. push the branch to github, wait for CI to bless the build
+4. push the branch to github, wait for CI to bless the build, and add the changelog to release it 
 5. build the wheel: ```python setup.py bdist_wheel```
-- Test wheel package in dist/tf2onnx-*.whl
+- Test wheel package with dist/tf2onnx-*.whl
 6. call ```twine upload dist/tf2onnx-*.whl```
 - NOTE: Once the packages are uploaded to PyPI, you cannot overwrite it on the same PyPI instance. Please make sure everything is good on TestPyPI before uploading to PyPI
 
