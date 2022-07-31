@@ -16,7 +16,8 @@ The steps to release to pypi:
 5. build the wheel: ```python setup.py bdist_wheel```
 - Test wheel package with dist/tf2onnx-*.whl
 6. call ```twine upload dist/tf2onnx-*.whl```
-- NOTE: Once the packages are uploaded to PyPI, you cannot overwrite it on the same PyPI instance. Please make sure everything is good on TestPyPI before uploading to PyPI
+- Please check the version in the `tf2onnx-*.whl` name again.
+- NOTE: Once the packages are uploaded to PyPI, **you cannot overwrite it on the same PyPI instance**. Please make sure everything is good on TestPyPI before uploading to PyPI．
 
 If you want another release from the same release branch (ie. you release a patch), merge your changes and go to step 2.
 
