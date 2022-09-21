@@ -13,7 +13,7 @@ The steps to release to pypi with a new version:
 3. Tag the release commit with vx.y.z, for example v0.4.1
 4. Push the branch to github, wait for CI to bless the build
 - After this step, you can also add the changelog to make a [release](https://github.com/onnx/tensorflow-onnx/releases)
-5. Build the wheel: ```python setup.py bdist_wheel```
+5. Build the wheel ```python setup.py bdist_wheel```
 - Test wheel package with dist/tf2onnx-*.whl
 6. Call ```twine upload dist/tf2onnx-*.whl```
 - Please check the version in the `tf2onnx-*.whl` name again.
