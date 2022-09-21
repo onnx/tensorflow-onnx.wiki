@@ -6,7 +6,7 @@ We follow release naming convention similar to tensorflow:
 Multiple release maybe come from the same release branch. 
 When we release to pypi we tag the commit the release is on with ```vx.y.z```, for example v0.4.1.
 
-The steps to release to pypi:
+The steps to release to pypi with a new version:
 
 1. take a branch, for example ```git checkout -b r0.4```
 2. edit/commit the file ```VERSION``` to include the full version number (x.y.z), for example 0.4.1
